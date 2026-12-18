@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maharshi Udyog | Sales Enquiry Dashboard</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f4f6fb;--text:#172033;--muted:#64748b;--line:#e5eaf2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:white;padding:26px 18px;flex-shrink:0}
+.brand{font-size:19px;font-weight:800;letter-spacing:.5px}.brand-sub{font-size:12px;color:#cbd5e1;margin:7px 0 38px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#94a3b8;margin:0 10px 12px}
+.nav-item{padding:12px 13px;border-radius:9px;margin:5px 0;color:#dbeafe;cursor:pointer}.nav-item.active,.nav-item:hover{background:#293b70;color:white}
+.main{flex:1;min-width:0;padding:30px 34px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 6px}.subtitle{color:var(--muted);font-size:14px}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf0ff;color:#1d4ed8}.danger{background:#fee2e2;color:#b91c1c}.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;box-shadow:0 2px 8px #0f172a08}
+.stat-label{color:var(--muted);font-size:13px}.stat-value{font-size:27px;font-weight:750;margin-top:9px}
+.panel{padding:0;overflow:hidden}.panel-head{padding:19px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:17px;margin:0}.filters{display:flex;gap:9px;flex-wrap:wrap;padding:15px 20px}
+input,select,textarea{border:1px solid #d9e0eb;border-radius:8px;padding:10px 11px;background:white;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#6b94f7;box-shadow:0 0 0 3px #2563eb16}
+.filters input{min-width:220px;flex:1}.filters select{min-width:155px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{text-align:left;padding:13px 15px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}
+th{color:var(--muted);font-weight:650;background:#fbfcfe;font-size:12px}
+.customer-name{font-weight:700}.subtext{font-size:12px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#eef2ff;color:#4338ca}
+.high{background:#fee2e2;color:#b91c1c}.medium{background:#fef3c7;color:#92400e}.low{background:#dcfce7;color:#166534}
+.priority-select{min-width:105px;padding:7px 8px;font-size:12px;font-weight:650;border-radius:8px}.status-new{background:#dbeafe;color:#1d4ed8}.status-under-review{background:#fef3c7;color:#92400e}.status-contacted{background:#e0e7ff;color:#3730a3}.status-qualified{background:#dcfce7;color:#166534}.status-closed{background:#e2e8f0;color:#334155}.status-select{min-width:135px;padding:7px 8px;font-size:12px;font-weight:650;border-radius:8px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.empty{padding:35px;text-align:center;color:var(--muted)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#0f172a88;z-index:20;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:white;border-radius:14px;padding:23px;box-shadow:0 20px 60px #0003}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-header h2{font-size:19px;margin:0}
+.close{background:#f1f5f9;color:#334155;padding:7px 11px}.form-group{margin-bottom:14px}.form-group label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+textarea{width:100%;min-height:130px;resize:vertical}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-footer{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.detail{padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:9px;min-width:0}
+.detail-label{font-size:11px;color:var(--muted);margin-bottom:6px}.detail-value{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.section-title{font-size:14px;font-weight:750;margin:19px 0 10px}.message-box{background:#f8fafc;border:1px solid var(--line);padding:14px;border-radius:9px;white-space:pre-wrap;line-height:1.5;font-size:13px}
+.email-body{white-space:pre-wrap;line-height:1.55;background:#f8fafc;padding:15px;border-radius:9px;font-size:13px}
+.task2-panel{margin-bottom:20px}.task2-panel .panel-head{background:linear-gradient(120deg,#fff,#f8faff)}.task2-stats .stat:first-child{border-left:3px solid #2563eb}.task2-stats .stat:nth-child(2){border-left:3px solid #dc2626}.task2-stats .stat:nth-child(3){border-left:3px solid #16a34a}.task2-stats .stat:nth-child(4){border-left:3px solid #d97706}.report-content{padding:18px 20px}.report-row{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px}.report-row:last-child{border-bottom:0}.lead-status{min-width:145px;padding:7px 8px;font-size:12px}.task2-stats{margin-top:0}.toast{position:fixed;right:22px;bottom:22px;background:#172554;color:white;padding:13px 17px;border-radius:9px;display:none;z-index:50;max-width:360px}
+@media(max-width:900px){.sidebar{width:205px}.main{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:17px}.brand-sub{margin:5px 0 15px}.nav-label{display:none}.nav-item{display:inline-block;margin:8px 5px 0 0}.main{padding:18px}.topbar{align-items:flex-start;flex-direction:column}.stats{gap:10px}.stat{padding:14px}.stat-value{font-size:23px}.form-row,.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">MAHARSHI UDYOG</div>
+    <div class="brand-sub">Sales Management System</div>
+    <div class="nav-label">Main Menu</div>
+    <div class="nav-item active" id="dashboardNav" onclick="goToDashboard()">▦ &nbsp; Dashboard</div>
+    <div class="nav-item" id="enquiriesNav" onclick="goToEnquiries()">▤ &nbsp; Enquiries</div>
+    <div class="nav-item" id="followupsNav" onclick="goToFollowups()">◷ &nbsp; Follow-ups</div>
+    <div class="nav-item" id="reportNav" onclick="goToReport()">▧ &nbsp; Daily Report</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Sales Dashboard</h1><div class="subtitle">Manage and track customer enquiries</div></div>
+      <button class="primary" onclick="openAddModal()">＋ Add New Enquiry</button>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-label">Total Enquiries</div><div class="stat-value" id="totalCount">0</div></div>
+      <div class="stat"><div class="stat-label">High Priority</div><div class="stat-value" id="highCount">0</div></div>
+      <div class="stat"><div class="stat-label">New Machine Enquiries</div><div class="stat-value" id="machineCount">0</div></div>
+      <div class="stat"><div class="stat-label">Service Enquiries</div><div class="stat-value" id="serviceCount">0</div></div>
+    </section>
+
+    <section class="stats task2-stats">
+      <div class="stat"><div class="stat-label">Follow-ups Due Today</div><div class="stat-value" id="dueTodayCount">0</div></div>
+      <div class="stat"><div class="stat-label">Overdue Follow-ups</div><div class="stat-value" id="overdueCount">0</div></div>
+      <div class="stat"><div class="stat-label">Interested Leads</div><div class="stat-value" id="interestedCount">0</div></div>
+      <div class="stat"><div class="stat-label">No Response</div><div class="stat-value" id="noResponseCount">0</div></div>
+    </section>
+
+    <section class="panel task2-panel" id="followupsSection">
+      <div class="panel-head"><h2>Follow-up Management</h2><button class="secondary small" onclick="loadFollowups()">↻ Refresh</button></div>
+      <div class="filters">
+        <input id="followupSearch" placeholder="Search customer or salesperson..." oninput="renderFollowups()">
+        <select id="teamFilter" onchange="renderFollowups()"><option value="">All teams</option><option>Sales</option><option>Spare Parts</option><option>Service</option><option>Technical</option></select>
+        <select id="leadStatusFilter" onchange="renderFollowups()"><option value="">All lead statuses</option><option>Interested</option><option>Not Interested</option><option>Negotiation</option><option>No Response</option></select>
+        <select id="followupFilter" onchange="renderFollowups()"><option value="">All follow-ups</option><option value="due">Due today</option><option value="overdue">Overdue</option></select>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Enquiry Date</th><th>Team</th><th>Assigned To</th><th>Last Communication</th><th>Next Follow-up</th><th>Lead Status</th><th>Actions</th></tr></thead>
+      <tbody id="followupsTable"><tr><td colspan="8" class="empty">Loading follow-ups...</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel task2-panel" id="reportSection" style="margin-top:20px">
+      <div class="panel-head"><div><h2>Daily Pending Follow-up Report</h2><div class="subtext">Customers requiring attention today</div></div><button class="secondary small" onclick="loadDailyReport()">↻ Generate Report</button></div>
+      <div id="dailyReportContent" class="report-content"><div class="empty">Generate the daily report to view pending and overdue follow-ups.</div></div>
+    </section>
+
+    <section class="panel" id="enquiriesSection" style="margin-top:20px">
+      <div class="panel-head"><h2>Customer Enquiries</h2><button class="secondary small" onclick="loadEnquiries()">↻ Refresh</button></div>
+      <div class="filters">
+        <input id="searchInput" placeholder="Search customer, company, email or machine..." oninput="renderTable()">
+        <select id="priorityFilter" onchange="renderTable()"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="categoryFilter" onchange="renderTable()">
+          <option value="">All categories</option><option>New machine enquiry</option><option>Spare parts enquiry</option><option>Service enquiry</option><option>General enquiry</option>
+        </select>
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All enquiry statuses</option><option>New</option><option>Under Review</option><option>Contacted</option><option>Qualified</option><option>Closed</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Machine Required</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="enquiriesTable"><tr><td colspan="7" class="empty">Loading enquiries...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Add enquiry -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add Customer Enquiry</h2><button class="close" onclick="closeModal('addModal')">✕</button></div>
+    <div class="form-group"><label>Customer's complete enquiry message</label><textarea id="newMessage" placeholder="Paste the complete customer email or enquiry here. Include name, company, email, phone, country and machine requirement if available."></textarea></div>
+    <div class="form-group"><label>Enquiry Source</label><select id="newSource"><option value="website">Website</option><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="manual">Manual Entry</option></select></div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('addModal')">Cancel</button><button class="primary" id="saveNewButton" onclick="createEnquiry()">Save & Process with AI</button></div>
+  </div>
+</div>
+
+<!-- View enquiry -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Customer Enquiry Details</h2><button class="close" onclick="closeModal('viewModal')">✕</button></div>
+    <div id="viewContent"></div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('viewModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- Edit enquiry -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Edit Customer Enquiry</h2><button class="close" onclick="closeModal('editModal')">✕</button></div>
+    <input type="hidden" id="editId">
+    <div class="form-group"><label>Customer enquiry message</label><textarea id="editMessage"></textarea></div>
+    <div class="form-group"><label>Source</label><select id="editSource"><option value="website">Website</option><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="manual">Manual Entry</option></select></div>
+    <p class="subtext">Saving changes will run AI extraction and classification again.</p>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('editModal')">Cancel</button><button class="primary" onclick="updateEnquiry()">Save Changes</button></div>
+  </div>
+</div>
+
+<!-- Email -->
+<div class="modal-backdrop" id="emailModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Follow-up Email</h2><button class="close" onclick="closeModal('emailModal')">✕</button></div>
+    <input type="hidden" id="emailEnquiryId">
+    <div class="form-group"><label>Recipient</label><input id="emailRecipient" readonly style="width:100%"></div>
+    <div class="form-group"><label>Subject</label><input id="emailSubject" readonly style="width:100%"></div>
+    <div class="form-group"><label>Email Body</label><div class="email-body" id="emailBody"></div></div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('emailModal')">Close</button><button class="primary" id="sendEmailButton" onclick="sendEmail()">Send Follow-up Email</button></div>
+  </div>
+</div>
+
+<!-- Record customer response / communication -->
+<div class="modal-backdrop" id="communicationModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Record Customer Communication</h2><button class="close" onclick="closeModal('communicationModal')">✕</button></div>
+    <input type="hidden" id="communicationEnquiryId">
+    <div class="form-group"><label>Communication type</label><select id="communicationType"><option value="customer_response">Customer response</option><option value="email_sent">Email sent</option><option value="phone_call">Phone call</option><option value="whatsapp">WhatsApp</option><option value="meeting">Meeting</option></select></div>
+    <div class="form-group"><label>Conversation notes / customer reply</label><textarea id="communicationNotes" placeholder="Enter the customer's reply or a summary of the conversation..."></textarea></div>
+    <div class="form-row"><div class="form-group"><label>Lead status</label><select id="communicationLeadStatus"><option>Interested</option><option>Not Interested</option><option>Negotiation</option><option>No Response</option></select></div><div class="form-group"><label>Next follow-up date</label><input type="date" id="communicationNextDate"></div></div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('communicationModal')">Cancel</button><button class="primary" onclick="saveCommunication()">Save Communication</button></div>
+  </div>
+</div>
+
+<!-- Team assignment and follow-up scheduling -->
+<div class="modal-backdrop" id="assignmentModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Team Assignment & Follow-up</h2><button class="close" onclick="closeModal('assignmentModal')">✕</button></div>
+    <input type="hidden" id="assignmentEnquiryId">
+    <div class="detail" style="margin-bottom:15px"><div class="detail-label">AI suggested team</div><div class="detail-value" id="suggestedTeamText">Not available</div></div>
+    <div class="form-row">
+      <div class="form-group"><label>Confirm / Change Team</label><select id="assignedTeam" style="width:100%"><option>Sales</option><option>Spare Parts</option><option>Service</option><option>Technical</option></select></div>
+      <div class="form-group"><label>Assigned Salesperson</label><input id="assignedSalesperson" placeholder="Enter employee name" style="width:100%"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Next Follow-up Date</label><input type="date" id="assignmentFollowupDate" style="width:100%"></div>
+      <div class="form-group"><label>Follow-up Notes</label><input id="assignmentFollowupNotes" placeholder="Call customer / send quotation" style="width:100%"></div>
+    </div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('assignmentModal')">Cancel</button><button class="primary" onclick="saveAssignment()">Save Assignment</button></div>
+  </div>
+</div>
+
+<!-- Communication history -->
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Communication History</h2><button class="close" onclick="closeModal('historyModal')">✕</button></div>
+    <div id="historyContent"><div class="empty">Loading history...</div></div>
+    <div class="modal-footer"><button class="secondary" onclick="closeModal('historyModal')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// The dashboard and API are hosted together, so they use the same web address.
+const API_URL = "";
+let enquiries = [];
+
+// Safely show customer text without allowing it to run as HTML code.
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  })[char]);
+}
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  setTimeout(() => toast.style.display = "none", 3500);
+}
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function goToDashboard() {
+  window.scrollTo({top:0,behavior:"smooth"});
+  setActiveNav("dashboardNav");
+}
+function setActiveNav(id) {
+  ["dashboardNav","enquiriesNav","followupsNav","reportNav"].forEach(navId => document.getElementById(navId).classList.toggle("active", navId === id));
+}
+function goToEnquiries() { document.getElementById("enquiriesSection").scrollIntoView({behavior:"smooth"}); setActiveNav("enquiriesNav"); }
+function goToFollowups() { document.getElementById("followupsSection").scrollIntoView({behavior:"smooth"}); setActiveNav("followupsNav"); loadFollowups(); }
+function goToReport() { document.getElementById("reportSection").scrollIntoView({behavior:"smooth"}); setActiveNav("reportNav"); loadDailyReport(); }
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-IN");
+}
+function priorityBadge(priority) {
+  const cls = String(priority || "").toLowerCase();
+  return `<span class="badge ${["high","medium","low"].includes(cls) ? cls : ""}">${escapeHtml(priority || "Pending")}</span>`;
+}
+
+// AI supplies the initial priority. Salespeople can change it when they have better context.
+const PRIORITY_OPTIONS = ["High", "Medium", "Low"];
+
+function prioritySelect(item) {
+  const currentPriority = item.priority || "Medium";
+  return `<select class="priority-select" aria-label="Change enquiry priority" onchange="changeEnquiryPriority(${item.id}, this.value)">
+    ${PRIORITY_OPTIONS.map(priority => `<option value="${priority}" ${priority === currentPriority ? "selected" : ""}>${priority}</option>`).join("")}
+  </select>`;
+}
+
+// These are the sales statuses that the salesperson can change from the dashboard.
+const ENQUIRY_STATUSES = ["New", "Under Review", "Contacted", "Qualified", "Closed"];
+
+function statusSelect(item) {
+  const currentStatus = item.status || "New";
+  return `<select class="status-select" aria-label="Change enquiry status" onchange="changeEnquiryStatus(${item.id}, this.value)">
+    ${ENQUIRY_STATUSES.map(status => `<option value="${status}" ${status === currentStatus ? "selected" : ""}>${status}</option>`).join("")}
+  </select>`;
+}
+// A shared helper for backend requests. It also turns API errors into readable messages.
+async function apiFetch(url, options={}) {
+  const response = await fetch(API_URL + url, {
+    ...options,
+    headers: {"Content-Type":"application/json", ...(options.headers || {})}
+  });
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) {
+    const detail = typeof data.detail === "string" ? data.detail : (data.detail?.message || data.message || "Request failed");
+    throw new Error(detail);
+  }
+  return data;
+}
+// Load the latest enquiry records from the database.
+async function loadEnquiries() {
+  const tbody = document.getElementById("enquiriesTable");
+  tbody.innerHTML = `<tr><td colspan="7" class="empty">Loading enquiries...</td></tr>`;
+  try {
+    enquiries = await apiFetch("/enquiries");
+    updateStats();
+    renderTable();
+    updateFollowupStats();
+    renderFollowups();
+  } catch (error) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(error.message)}</td></tr>`;
+    showToast("Could not load enquiries: " + error.message);
+  }
+}
+function updateStats() {
+  document.getElementById("totalCount").textContent = enquiries.length;
+  document.getElementById("highCount").textContent = enquiries.filter(x => x.priority === "High").length;
+  document.getElementById("machineCount").textContent = enquiries.filter(x => x.category === "New machine enquiry").length;
+  document.getElementById("serviceCount").textContent = enquiries.filter(x => x.category === "Service enquiry").length;
+}
+// Apply the search and dropdown filters, then display the matching enquiries.
+function renderTable() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const priority = document.getElementById("priorityFilter").value;
+  const category = document.getElementById("categoryFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  const filtered = enquiries.filter(item => {
+    const haystack = [item.customer_name,item.company,item.email,item.mobile,item.country,item.required_machine,item.customer_message].join(" ").toLowerCase();
+    return haystack.includes(search) && (!priority || item.priority === priority) && (!category || item.category === category) && (!status || (item.status || "New") === status);
+  });
+  const tbody = document.getElementById("enquiriesTable");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">No enquiries found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(item => `
+    <tr>
+      <td><div class="customer-name">${escapeHtml(item.customer_name || "Unknown customer")}</div><div class="subtext">${escapeHtml(item.company || item.email || "Details not found")}</div></td>
+      <td>${escapeHtml(item.required_machine || "Not identified")}</td>
+      <td>${escapeHtml(item.category || "Pending")}</td>
+      <td>${prioritySelect(item)}</td>
+      <td>${statusSelect(item)}</td>
+      <td>${formatDate(item.created_at)}</td>
+      <td><div class="actions">
+        <button class="secondary small" onclick="viewEnquiry(${item.id})">View</button>
+        <button class="secondary small" onclick="openEmail(${item.id})">Email</button>
+        <button class="secondary small" onclick="openEdit(${item.id})">Edit</button>
+        <button class="danger small" onclick="deleteEnquiry(${item.id})">Delete</button>
+      </div></td>
+    </tr>`).join("");
+}
+// Save a salesperson's priority correction without running AI again.
+async function changeEnquiryPriority(id, newPriority) {
+  if (!PRIORITY_OPTIONS.includes(newPriority)) {
+    showToast("Please select High, Medium or Low priority.");
+    await loadEnquiries();
+    return;
+  }
+
+  try {
+    const updated = await apiFetch(`/enquiries/${id}/priority`, {
+      method: "PATCH",
+      body: JSON.stringify({ priority: newPriority })
+    });
+
+    const index = enquiries.findIndex(item => item.id === id);
+    if (index !== -1) enquiries[index] = { ...enquiries[index], ...updated };
+    updateStats();
+    showToast(`Priority changed to ${newPriority}.`);
+    renderTable();
+  } catch (error) {
+    showToast("Could not update priority: " + error.message);
+    await loadEnquiries();
+  }
+}
+
+// Save the salesperson-selected enquiry status without running AI again.
+async function changeEnquiryStatus(id, newStatus) {
+  if (!ENQUIRY_STATUSES.includes(newStatus)) {
+    showToast("Please select a valid enquiry status.");
+    await loadEnquiries();
+    return;
+  }
+
+  try {
+    const updated = await apiFetch(`/enquiries/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    // Update the local record so the dashboard reflects the saved value.
+    const index = enquiries.findIndex(item => item.id === id);
+    if (index !== -1) enquiries[index] = { ...enquiries[index], ...updated };
+    showToast(`Enquiry status changed to ${newStatus}.`);
+    renderTable();
+  } catch (error) {
+    showToast("Could not update enquiry status: " + error.message);
+    await loadEnquiries();
+  }
+}
+
+function detail(label, value) {
+  return `<div class="detail"><div class="detail-label">${escapeHtml(label)}</div><div class="detail-value">${escapeHtml(value || "Not provided / not found")}</div></div>`;
+}
+function viewEnquiry(id) {
+  const item = enquiries.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("viewContent").innerHTML = `
+    <div class="section-title">Customer Information Extracted by AI</div>
+    <div class="detail-grid">
+      ${detail("Customer Name",item.customer_name)}
+      ${detail("Company",item.company)}
+      ${detail("Email Address",item.email)}
+      ${detail("Mobile Number",item.mobile)}
+      ${detail("Country",item.country)}
+      ${detail("Required Machine",item.required_machine)}
+    </div>
+    <div class="section-title">Enquiry Analysis</div>
+    <div class="detail-grid">
+      ${detail("Category",item.category)}
+      ${detail("AI-assigned / Current Priority",item.priority)}
+      ${detail("Enquiry Status",item.status || "New")}
+      ${detail("Source",item.source)}
+      ${detail("Received Date",formatDate(item.created_at))}
+    </div>
+    <div class="section-title">Original Customer Message</div>
+    <div class="message-box">${escapeHtml(item.customer_message)}</div>
+    <div class="section-title">Generated Follow-up Email</div>
+    ${detail("Email Subject",item.email_subject)}
+    <div class="email-body" style="margin-top:10px">${escapeHtml(item.email_body || "Email has not been generated.")}</div>
+  `;
+  openModal("viewModal");
+}
+function openAddModal() {
+  document.getElementById("newMessage").value = "";
+  document.getElementById("newSource").value = "website";
+  openModal("addModal");
+}
+// Save a new enquiry. The backend then runs the AI extraction and analysis.
+async function createEnquiry() {
+  const button = document.getElementById("saveNewButton");
+  const customer_message = document.getElementById("newMessage").value.trim();
+  const source = document.getElementById("newSource").value;
+  if (customer_message.length < 5) return showToast("Please enter the complete customer enquiry.");
+  button.disabled = true; button.textContent = "Processing with AI...";
+  try {
+    await apiFetch("/enquiries",{method:"POST",body:JSON.stringify({customer_message,source})});
+    closeModal("addModal"); showToast("Enquiry saved and processed successfully."); await loadEnquiries();
+  } catch(error) {
+    showToast(error.message);
+    await loadEnquiries();
+  } finally { button.disabled = false; button.textContent = "Save & Process with AI"; }
+}
+function openEdit(id) {
+  const item = enquiries.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("editId").value = item.id;
+  document.getElementById("editMessage").value = item.customer_message || "";
+  document.getElementById("editSource").value = item.source || "website";
+  openModal("editModal");
+}
+// Save the edited message; the backend runs the AI analysis again.
+async function updateEnquiry() {
+  const id = document.getElementById("editId").value;
+  const customer_message = document.getElementById("editMessage").value.trim();
+  const source = document.getElementById("editSource").value;
+  if (customer_message.length < 5) return showToast("Please enter a longer enquiry message.");
+  try {
+    await apiFetch(`/enquiries/${id}`,{method:"PUT",body:JSON.stringify({customer_message,source})});
+    closeModal("editModal"); showToast("Enquiry updated and AI analysis refreshed."); await loadEnquiries();
+  } catch(error) { showToast(error.message); await loadEnquiries(); }
+}
+async function deleteEnquiry(id) {
+  if (!confirm("Are you sure you want to permanently delete this enquiry?")) return;
+  try {
+    await apiFetch(`/enquiries/${id}`,{method:"DELETE"});
+    showToast("Enquiry deleted."); await loadEnquiries();
+  } catch(error) { showToast(error.message); }
+}
+async function openEmail(id) {
+  try {
+    const data = await apiFetch(`/enquiries/${id}/email`);
+    document.getElementById("emailEnquiryId").value = id;
+    document.getElementById("emailRecipient").value = data.recipient || "";
+    document.getElementById("emailSubject").value = data.subject || "";
+    document.getElementById("emailBody").textContent = data.body || "Email has not been generated.";
+    const button = document.getElementById("sendEmailButton");
+    button.disabled = !data.recipient || !data.subject || !data.body;
+    openModal("emailModal");
+  } catch(error) { showToast(error.message); }
+}
+async function sendEmail() {
+  const id = document.getElementById("emailEnquiryId").value;
+  const button = document.getElementById("sendEmailButton");
+  button.disabled = true; button.textContent = "Sending...";
+  try {
+    const result = await apiFetch(`/enquiries/${id}/send-email`,{method:"POST"});
+    showToast(result.message || "Email sent successfully.");
+    closeModal("emailModal");
+  } catch(error) { showToast(error.message); }
+  finally { button.disabled = false; button.textContent = "Send Follow-up Email"; }
+}
+// Task 2: follow-up information is read from the same enquiry records.
+// The backend should return follow_up_date, last_communication_at, assigned_salesperson and lead_status.
+function dateOnly(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function followupState(item) {
+  const due = dateOnly(item.follow_up_date);
+  const today = dateOnly(new Date());
+  if (!due) return "unscheduled";
+  if (due < today) return "overdue";
+  if (due === today) return "due";
+  return "upcoming";
+}
+function updateFollowupStats() {
+  const today = dateOnly(new Date());
+  const due = enquiries.filter(x => dateOnly(x.follow_up_date) === today && !["Not Interested"].includes(x.lead_status)).length;
+  const overdue = enquiries.filter(x => followupState(x) === "overdue" && x.lead_status !== "Not Interested").length;
+  document.getElementById("dueTodayCount").textContent = due;
+  document.getElementById("overdueCount").textContent = overdue;
+  document.getElementById("interestedCount").textContent = enquiries.filter(x => x.lead_status === "Interested").length;
+  document.getElementById("noResponseCount").textContent = enquiries.filter(x => x.lead_status === "No Response").length;
+}
+function renderFollowups() {
+  const body = document.getElementById("followupsTable");
+  if (!body) return;
+  const search = (document.getElementById("followupSearch")?.value || "").toLowerCase();
+  const status = document.getElementById("leadStatusFilter")?.value || "";
+  const team = document.getElementById("teamFilter")?.value || "";
+  const filter = document.getElementById("followupFilter")?.value || "";
+  const rows = enquiries.filter(item => {
+    const text = [item.customer_name,item.company,item.assigned_salesperson,item.assigned_team,item.email].join(" ").toLowerCase();
+    const state = followupState(item);
+    return text.includes(search) && (!status || (item.lead_status || "No Response") === status) && (!team || item.assigned_team === team) && (!filter || state === filter);
+  });
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty">No matching follow-ups. Assign a team and schedule a follow-up to get started.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(item => `<tr>
+    <td><div class="customer-name">${escapeHtml(item.customer_name || "Unknown customer")}</div><div class="subtext">${escapeHtml(item.company || item.email || "")}</div></td>
+    <td>${formatDate(item.created_at)}</td>
+    <td><span class="badge">${escapeHtml(item.assigned_team || item.suggested_team || "Needs assignment")}</span></td>
+    <td>${escapeHtml(item.assigned_salesperson || "Unassigned")}</td>
+    <td>${formatDate(item.last_communication_date || item.last_communication_at)}</td>
+    <td>${formatDate(item.follow_up_date)} ${followupState(item)==="overdue"?'<span class="badge high">Overdue</span>':followupState(item)==="due"?'<span class="badge medium">Due today</span>':""}</td>
+    <td><select class="lead-status" aria-label="Lead status" onchange="updateLeadStatus(${item.id},this.value)">${["Interested","Not Interested","Negotiation","No Response"].map(v=>`<option ${((item.lead_status||"No Response")===v)?"selected":""}>${v}</option>`).join("")}</select></td>
+    <td><div class="actions"><button class="secondary small" onclick="openAssignment(${item.id})">Assign / Schedule</button><button class="secondary small" onclick="openCommunication(${item.id})">Record Reply</button><button class="secondary small" onclick="viewHistory(${item.id})">History</button><button class="secondary small" onclick="suggestNextAction(${item.id})">AI Action</button></div></td>
+  </tr>`).join("");
+}
+async function openAssignment(id) {
+  const item = enquiries.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("assignmentEnquiryId").value = id;
+  document.getElementById("suggestedTeamText").textContent = item.suggested_team || "No AI suggestion available";
+  document.getElementById("assignedTeam").value = item.assigned_team || item.suggested_team || "Sales";
+  document.getElementById("assignedSalesperson").value = item.assigned_salesperson || "";
+  document.getElementById("assignmentFollowupDate").value = dateOnly(item.follow_up_date);
+  document.getElementById("assignmentFollowupNotes").value = item.followup_notes || "";
+  openModal("assignmentModal");
+}
+async function saveAssignment() {
+  const id = document.getElementById("assignmentEnquiryId").value;
+  const assigned_team = document.getElementById("assignedTeam").value;
+  const assigned_salesperson = document.getElementById("assignedSalesperson").value.trim() || null;
+  const follow_up_date = document.getElementById("assignmentFollowupDate").value || null;
+  const followup_notes = document.getElementById("assignmentFollowupNotes").value.trim();
+  try {
+    await apiFetch(`/enquiries/${id}/assignment`, {method:"PATCH", body:JSON.stringify({assigned_team, assigned_salesperson})});
+    await apiFetch(`/enquiries/${id}/follow-up`, {method:"PATCH", body:JSON.stringify({follow_up_date, followup_notes})});
+    closeModal("assignmentModal");
+    showToast("Team assignment and follow-up schedule saved.");
+    await loadFollowups();
+  } catch(error) { showToast("Could not save assignment: " + error.message); }
+}
+async function viewHistory(id) {
+  const box = document.getElementById("historyContent");
+  box.innerHTML = '<div class="empty">Loading communication history...</div>';
+  openModal("historyModal");
+  try {
+    const records = await apiFetch(`/enquiries/${id}/communications`);
+    if (!records.length) { box.innerHTML = '<div class="empty">No communication has been recorded for this enquiry yet.</div>'; return; }
+    box.innerHTML = records.map(row => `<div class="report-row"><div><strong>${escapeHtml(row.direction || "Communication")} · ${escapeHtml(row.type || "")}</strong><div class="subtext">${formatDate(row.created_at)}</div><div style="margin-top:7px;white-space:pre-wrap">${escapeHtml(row.message || "")}</div></div></div>`).join("");
+  } catch(error) { box.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+}
+
+async function loadFollowups() {
+  try {
+    // Refresh from the database so newly recorded replies and reminders are visible.
+    enquiries = await apiFetch("/enquiries");
+    updateStats(); updateFollowupStats(); renderTable(); renderFollowups();
+  } catch (error) { showToast("Could not load follow-ups: " + error.message); }
+}
+async function updateLeadStatus(id, lead_status) {
+  try {
+    const updated = await apiFetch(`/enquiries/${id}/lead-status`, {method:"PATCH",body:JSON.stringify({lead_status})});
+    const i = enquiries.findIndex(x=>x.id===id); if(i!==-1) enquiries[i]={...enquiries[i],...updated,lead_status};
+    updateFollowupStats(); renderFollowups(); showToast("Lead status updated.");
+  } catch(error) { showToast("Could not update lead status: "+error.message); await loadFollowups(); }
+}
+function openCommunication(id) {
+  const item = enquiries.find(x=>x.id===id); if(!item) return;
+  document.getElementById("communicationEnquiryId").value=id;
+  document.getElementById("communicationNotes").value="";
+  document.getElementById("communicationLeadStatus").value=item.lead_status || "No Response";
+  document.getElementById("communicationNextDate").value=dateOnly(item.follow_up_date);
+  document.getElementById("communicationType").value="customer_response";
+  openModal("communicationModal");
+}
+async function saveCommunication() {
+  const id=document.getElementById("communicationEnquiryId").value;
+  const payload={type:document.getElementById("communicationType").value,notes:document.getElementById("communicationNotes").value.trim(),lead_status:document.getElementById("communicationLeadStatus").value,follow_up_date:document.getElementById("communicationNextDate").value || null};
+  if(!payload.notes) return showToast("Please enter the conversation notes or customer reply.");
+  try {
+    await apiFetch(`/enquiries/${id}/communications`,{method:"POST",body:JSON.stringify(payload)});
+    closeModal("communicationModal"); showToast("Communication saved and last communication date updated."); await loadFollowups();
+  } catch(error) { showToast("Could not save communication: "+error.message); }
+}
+async function suggestNextAction(id) {
+  try {
+    const result=await apiFetch(`/enquiries/${id}/suggest-next-action`,{method:"POST"});
+    alert("AI suggested next action:\n\n"+(result.next_action || result.suggestion || result.message || "No suggestion returned."));
+  } catch(error) { showToast("AI suggestion is not available yet: "+error.message); }
+}
+async function loadDailyReport() {
+  const container=document.getElementById("dailyReportContent");
+  container.innerHTML='<div class="empty">Generating daily report...</div>';
+  try {
+    const report=await apiFetch(`/reports/daily-follow-ups?date=${dateOnly(new Date())}`);
+    const rows=report.items || report.follow_ups || report.pending_followups || [];
+    if(!rows.length) { container.innerHTML='<div class="empty">No pending follow-ups for today.</div>'; return; }
+    container.innerHTML=rows.map(item=>`<div class="report-row"><div><strong>${escapeHtml(item.customer_name || "Customer")}</strong><div class="subtext">${escapeHtml(item.company || item.email || "")}</div></div><div>${escapeHtml(item.assigned_team || "Unassigned team")} · ${escapeHtml(item.assigned_salesperson || "Unassigned")}</div><div>${formatDate(item.follow_up_date)}</div><div>${escapeHtml(item.lead_status || "No Response")}</div></div>`).join("");
+  } catch(error) {
+    container.innerHTML='<div class="empty">Daily report endpoint is not connected yet. The backend must provide GET /reports/daily-follow-ups.</div>';
+  }
+}
+
+document.getElementById("searchInput").addEventListener("keydown", event => {
+  if (event.key === "Escape") { event.target.value = ""; renderTable(); }
+});
+loadEnquiries();
+</script>
+</body>
+</html>
