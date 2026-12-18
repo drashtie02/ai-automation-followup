@@ -1,7 +1,22 @@
 [project]
 name = "ai-automation-followup"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI-powered sales enquiry and follow-up management"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-dotenv",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "groq",
+    "resend",
+    "python-multipart",
+    "jinja2",
+    "pydantic",
+    "email-validator"
+]
+
+[tool.setuptools]
+py-modules = ["main"]
